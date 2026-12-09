@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Flame, Building2, TrendingDown, Users, CloudRain, Loader2, ShieldAlert } from "lucide-react";
-
-const CHAOS_IMAGE = "/src/assets/images/chaos_contingency_stage_1796801339393.jpg";
+import CHAOS_IMAGE from "../../assets/images/chaos_contingency_stage_1796801339393.jpg";
 
 const SCENARIO_CARDS = [
   {

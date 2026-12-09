@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Compass, Wrench, ShieldAlert, ArrowRight } from "lucide-react";
-
-const ATELIER_IMAGE = "/src/assets/images/triad_atelier_study_1796801339761.jpg";
+import ATELIER_IMAGE from "../../assets/images/triad_atelier_study_1796801339761.jpg";
 
 const TRIAD_AGENTS = [
   {

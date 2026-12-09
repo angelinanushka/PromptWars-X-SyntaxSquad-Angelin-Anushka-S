@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { ArrowDown, ArrowRight, Compass } from "lucide-react";
-
-const HERO_STAGE_IMAGE = "/src/assets/images/hero_production_stage_1796801339566.jpg";
+import HERO_STAGE_IMAGE from "../../assets/images/hero_production_stage_1796801339566.jpg";
 
 export default function EntranceHero({ scrollY, reducedMotion, aiConfigured, model }) {
   const [imgFailed, setImgFailed] = useState(false);
