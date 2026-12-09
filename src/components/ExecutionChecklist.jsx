@@ -14,36 +14,38 @@ export default function ExecutionChecklist({ blueprint, completedTaskIds, onTogg
   const pct = checklist.length > 0 ? Math.round((completedCount / checklist.length) * 100) : 0;
 
   return (
-    <section id="section-checklist" className="studio-section">
-      <div className="section-header">
+    <section id="section-checklist" className="studio-subsection">
+      <div className="subsection-header">
         <div>
-          <div className="section-kicker">Section F • Operational Execution</div>
-          <h2 className="section-title">Execution Checklist &amp; Crew Allocation</h2>
-          <p className="section-subtitle">
-            Interactive task tracking with assigned owners, dependencies, and required resources.
+          <div className="act-kicker">Prepared by Workhorse · Operations</div>
+          <h3 className="subsection-title">Execution Checklist &amp; Crew Allocation</h3>
+          <p className="subsection-subtitle">
+            Interactive task tracking with assigned owners, dependencies, and required crew staffing.
           </p>
         </div>
-        <span className="badge gold">
+        <span className="status-text gold tabular-nums">
           {completedCount} / {checklist.length} Completed ({pct}%)
         </span>
       </div>
 
-      <div className="card" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-        <div className="checklist-controls">
-          <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+      <div className="editorial-panel" style={{ display: "flex", flexDirection: "column", gap: "1.15rem" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.85rem", flexWrap: "wrap" }}>
+          <div className="segmented-bar" role="tablist" aria-label="Filter checklist by production phase">
             {phases.map((phase) => (
               <button
                 key={phase}
                 type="button"
-                className={`btn btn-sm ${phaseFilter === phase ? "btn-primary" : "btn-secondary"}`}
+                role="tab"
+                aria-selected={phaseFilter === phase}
+                className={`segmented-btn ${phaseFilter === phase ? "active" : ""}`}
                 onClick={() => setPhaseFilter(phase)}
               >
-                {phase}
+                {phase === "ALL" ? "All Phases" : phase}
               </button>
             ))}
           </div>
-          <div className="font-mono" style={{ fontSize: "0.78rem", color: "var(--text-silver)" }}>
-            Progress: {pct}%
+          <div className="font-mono" style={{ fontSize: "0.78rem", color: "var(--ivory-soft)" }}>
+            Readiness: {pct}%
           </div>
         </div>
 
@@ -51,9 +53,12 @@ export default function ExecutionChecklist({ blueprint, completedTaskIds, onTogg
           <div className="progress-fill" style={{ width: `${pct}%` }} />
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
           {filtered.map((item) => {
             const done = completedTaskIds.includes(item.id);
+            const prioClass =
+              item.priority === "Critical" ? "critical" : item.priority === "High" ? "warning" : "muted";
+
             return (
               <div
                 key={item.id}
@@ -69,8 +74,8 @@ export default function ExecutionChecklist({ blueprint, completedTaskIds, onTogg
                   }
                 }}
               >
-                <div style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
-                  <span style={{ color: done ? "var(--emerald)" : "var(--gold)", marginTop: 2 }}>
+                <div style={{ display: "flex", alignItems: "flex-start", gap: "0.85rem" }}>
+                  <span style={{ color: done ? "var(--sage)" : "var(--champagne)", marginTop: 2 }}>
                     {done ? <CheckSquare size={18} /> : <Square size={18} />}
                   </span>
                   <div>
@@ -78,23 +83,32 @@ export default function ExecutionChecklist({ blueprint, completedTaskIds, onTogg
                       style={{
                         fontWeight: 600,
                         textDecoration: done ? "line-through" : "none",
-                        color: "var(--text-primary)",
+                        color: "var(--ivory)",
                       }}
                     >
                       {item.task}
                     </div>
-                    <div style={{ fontSize: "0.77rem", color: "var(--text-muted)", marginTop: 3 }}>
-                      Owner: <strong style={{ color: "var(--text-silver)" }}>{item.ownerRole}</strong> • Resource:{" "}
-                      {item.resourceNeeded} • Due: {item.dueWindow}
-                      {item.dependencies?.length ? ` • Deps: ${item.dependencies.join(", ")}` : ""}
+                    <div className="meta-line" style={{ marginTop: 4, fontSize: "0.78rem" }}>
+                      <span>
+                        Owner: <strong style={{ color: "var(--ivory-soft)" }}>{item.ownerRole}</strong>
+                      </span>
+                      <span className="meta-sep">·</span>
+                      <span>Resource: {item.resourceNeeded}</span>
+                      <span className="meta-sep">·</span>
+                      <span>Due: {item.dueWindow}</span>
+                      {item.dependencies?.length ? (
+                        <>
+                          <span className="meta-sep">·</span>
+                          <span>Deps: {item.dependencies.join(", ")}</span>
+                        </>
+                      ) : null}
                     </div>
                   </div>
                 </div>
-                <div style={{ display: "flex", gap: "0.35rem", flexShrink: 0, flexWrap: "wrap" }}>
-                  <span className={`badge ${item.priority === "Critical" ? "burgundy" : item.priority === "High" ? "amber" : ""}`}>
-                    {item.priority}
-                  </span>
-                  <span className="badge">{item.phase}</span>
+                <div className="meta-line" style={{ flexShrink: 0, fontSize: "0.76rem" }}>
+                  <span className={`status-text ${prioClass}`}>{item.priority}</span>
+                  <span className="meta-sep">·</span>
+                  <span>{item.phase}</span>
                 </div>
               </div>
             );
@@ -102,27 +116,29 @@ export default function ExecutionChecklist({ blueprint, completedTaskIds, onTogg
         </div>
 
         {resources.length > 0 && (
-          <div style={{ borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: "0.95rem" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontSize: "0.82rem", fontWeight: 600, color: "var(--gold)", marginBottom: "0.6rem" }}>
-              <Users size={14} />
-              Crew &amp; Responsibility Matrix
+          <div style={{ borderTop: "1px solid var(--border-hairline)", paddingTop: "1.15rem" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.84rem", fontWeight: 600, color: "var(--champagne-bright)", marginBottom: "0.75rem" }}>
+              <Users size={15} />
+              <span>Crew &amp; Responsibility Matrix</span>
             </div>
             <div className="risks-grid">
               {resources.map((res) => (
                 <div
                   key={res.role}
                   style={{
-                    background: "#0c0a0f",
-                    border: "1px solid rgba(255,255,255,0.07)",
-                    borderRadius: 9,
-                    padding: "0.75rem 0.9rem",
+                    background: "var(--espresso-inset)",
+                    border: "1px solid var(--border-hairline)",
+                    borderRadius: "var(--radius-sm)",
+                    padding: "0.95rem 1.05rem",
                   }}
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <strong style={{ fontSize: "0.86rem" }}>{res.role}</strong>
-                    <span className="badge violet">{res.headcount} staff</span>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
+                    <strong style={{ fontSize: "0.88rem", color: "var(--ivory)" }}>{res.role}</strong>
+                    <span className="font-mono" style={{ fontSize: "0.76rem", color: "var(--champagne-bright)" }}>
+                      {res.headcount} staff
+                    </span>
                   </div>
-                  <ul style={{ margin: "0.45rem 0 0", paddingLeft: "1.05rem", fontSize: "0.78rem", color: "var(--text-silver)" }}>
+                  <ul style={{ margin: "0.5rem 0 0", paddingLeft: "1.05rem", fontSize: "0.8rem", color: "var(--ivory-soft)" }}>
                     {res.responsibilities?.map((r, i) => (
                       <li key={i}>{r}</li>
                     ))}

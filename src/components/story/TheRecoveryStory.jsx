@@ -1,5 +1,5 @@
 import React from "react";
-import { ShieldCheck, Sparkles, ArrowDown } from "lucide-react";
+import { ShieldCheck, Flame, ArrowUp } from "lucide-react";
 import PlanComparison from "../PlanComparison.jsx";
 
 export default function TheRecoveryStory({
@@ -8,13 +8,21 @@ export default function TheRecoveryStory({
   onSelectView,
 }) {
   return (
-    <section id="story-recovery" className="story-chapter">
-      <div className="story-header" data-reveal="up">
-        <span className="section-kicker">SECTION 05 — THE RECOVERY</span>
-        <h2 className="story-title">Resilient Adaptation Under Verification</h2>
-        <p className="story-lead">
-          Mastermind restructures strategy, Workhorse rebalances capital within the new constraints, and Devil&apos;s Advocate re-audits every dependency.
-        </p>
+    <section id="story-recovery" className={`act-section${chaosResult ? "" : " no-print"}`}>
+      <div className="act-header" data-reveal="up">
+        <div>
+          <div className="act-kicker">Act V · The Reconstruction</div>
+          <h2 className="act-title">Original Blueprint vs. Resilient Adaptation</h2>
+          <p className="act-lead">
+            Mastermind restructures strategy, Workhorse rebalances capital within the revised constraints, and Devil&apos;s Advocate re-audits every dependency—preserving the original plan for complete side-by-side accountability.
+          </p>
+        </div>
+        {chaosResult && (
+          <span className="status-text verified">
+            <ShieldCheck size={15} />
+            <span>Reconstruction Complete</span>
+          </span>
+        )}
       </div>
 
       {chaosResult ? (
@@ -26,28 +34,26 @@ export default function TheRecoveryStory({
           />
         </div>
       ) : (
-        <div className="recovery-standby card" data-reveal="up">
-          <div className="recovery-standby-inner">
-            <span className="badge emerald">
-              <ShieldCheck size={13} />
-              RECOVERY CHANNEL STANDBY
-            </span>
-            <h3 style={{ fontSize: "1.65rem", marginTop: "0.6rem" }}>
-              Trigger any Chaos Scenario above to watch the Triad repair the blueprint live.
-            </h3>
-            <p style={{ color: "var(--text-silver)", fontSize: "0.88rem", maxWidth: "60ch", margin: "0.45rem auto 1rem" }}>
-              The comparison diff here will immediately display exact budget deltas, relocated schedule blocks, new risk mitigations, and recovery actions while keeping your original blueprint intact.
-            </p>
-            <div style={{ display: "flex", justifyContent: "center", gap: "0.75rem", flexWrap: "wrap" }}>
-              <a href="#story-chaos" className="btn btn-chaos btn-sm">
-                <Sparkles size={14} />
-                Select a Chaos Scenario ↑
-              </a>
-              <a href="#section-studio" className="btn btn-secondary btn-sm">
-                <ArrowDown size={14} />
-                Proceed to Production Studio
-              </a>
-            </div>
+        <div className="recovery-standby" data-reveal="up">
+          <div className="status-text verified" style={{ justifyContent: "center" }}>
+            <ShieldCheck size={15} />
+            <span>Reconstruction Channel Standby</span>
+          </div>
+          <h3 className="font-display" style={{ fontSize: "1.85rem", fontWeight: 600, marginTop: "0.65rem", color: "var(--ivory)" }}>
+            Trigger any Chaos Scenario in Act IV to Inspect the Plan Diff
+          </h3>
+          <p style={{ color: "var(--ivory-soft)", fontSize: "0.9rem", maxWidth: "60ch", margin: "0.6rem auto 1.4rem", lineHeight: 1.6 }}>
+            Once a disruption drill runs, this ledger reveals exact category budget deltas, relocated schedule blocks, newly surfaced operational risks, and a live switch between Original and Revised blueprints.
+          </p>
+          <div style={{ display: "flex", justifyContent: "center", gap: "0.85rem", flexWrap: "wrap" }}>
+            <a href="#story-chaos" className="btn btn-chaos btn-sm">
+              <Flame size={14} />
+              <span>Select a Chaos Scenario</span>
+              <ArrowUp size={14} />
+            </a>
+            <a href="#section-studio" className="btn btn-secondary btn-sm">
+              <span>Return to Production Brief</span>
+            </a>
           </div>
         </div>
       )}

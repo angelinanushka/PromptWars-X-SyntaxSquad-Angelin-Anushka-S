@@ -90,7 +90,7 @@ export function useScrollProgress(chapterIds) {
           }
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -36px 0px" }
+      { threshold: 0.02, rootMargin: "0px 0px -12px 0px" }
     );
 
     nodes.forEach((node) => observer.observe(node));

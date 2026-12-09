@@ -4,9 +4,39 @@ function mapChaosError(err) {
   const status = Number(err?.statusCode || err?.status || 500);
   const rawMessage = String(err?.message || "");
 
-  if (status === 400) {
-    return { status: 400, body: { error: rawMessage || "Invalid Chaos Simulation request." } };
+  if (err?.code === "GEMINI_UNAVAILABLE") {
+    return {
+      status: 503,
+      body: {
+        error:
+          "Live Gemini is not configured yet. Please configure the secure server-side GEMINI_API_KEY or switch to Demo Mode.",
+        code: "GEMINI_UNAVAILABLE",
+      },
+    };
   }
+
+  if (
+    status === 401 ||
+    status === 403 ||
+    /API_KEY_INVALID|API key not valid|permission|UNAUTHENTICATED|PERMISSION_DENIED/i.test(rawMessage)
+  ) {
+    return {
+      status: 503,
+      body: {
+        error:
+          "Live Gemini authentication failed because the server-side GEMINI_API_KEY is invalid or lacks permission. Check Settings > Secrets or switch to Demo Mode.",
+        code: "AUTH_ERROR",
+      },
+    };
+  }
+
+  if (status === 400) {
+    return {
+      status: 400,
+      body: { error: rawMessage || "Invalid Chaos Simulation request." },
+    };
+  }
+
   if (status === 429 || /rate limit|quota|429|RESOURCE_EXHAUSTED/i.test(rawMessage)) {
     return {
       status: 429,
@@ -16,19 +46,21 @@ function mapChaosError(err) {
       },
     };
   }
-  if (status === 401 || status === 403 || /api key|UNAUTHENTICATED/i.test(rawMessage)) {
+
+  if (/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|fetch failed|network/i.test(rawMessage)) {
     return {
       status: 503,
       body: {
-        error: "Gemini API authentication failed. Verify GEMINI_API_KEY on the server.",
-        code: "AUTH_ERROR",
+        error: "Unable to reach the Gemini API from the server during Chaos Simulation. Please retry or use Demo Mode.",
+        code: "NETWORK_ERROR",
       },
     };
   }
+
   return {
     status: 500,
     body: {
-      error: "Chaos Simulation orchestration failed. Please retry.",
+      error: "Chaos Simulation orchestration failed. Please retry or switch to Demo Mode.",
       code: "CHAOS_ERROR",
     },
   };

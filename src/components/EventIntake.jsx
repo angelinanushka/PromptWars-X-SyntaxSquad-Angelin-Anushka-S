@@ -75,13 +75,13 @@ export default function EventIntake({
   const combinedError = localError || validationError;
 
   return (
-    <section id="section-create" className="studio-section">
-      <div className="section-header">
+    <section id="section-create" className="studio-subsection">
+      <div className="subsection-header">
         <div>
-          <div className="section-kicker">Section A • Production Brief</div>
-          <h2 className="section-title">Event Creation &amp; Intake</h2>
-          <p className="section-subtitle">
-            Define operational constraints to dispatch Mastermind, Workhorse, and Devil&apos;s Advocate.
+          <div className="act-kicker">Production Brief · Intake</div>
+          <h3 className="subsection-title">Event Creation &amp; Constraints</h3>
+          <p className="subsection-subtitle">
+            Define operational parameters to dispatch Mastermind, Workhorse, and Devil&apos;s Advocate.
           </p>
         </div>
         <button
@@ -94,11 +94,11 @@ export default function EventIntake({
           disabled={loading}
         >
           <Wand2 size={14} />
-          Load Demo: Neon Nexus (₹50,000 • 300 Guests)
+          <span>Load Preset: Neon Nexus (₹50,000 · 300 Guests)</span>
         </button>
       </div>
 
-      <form className="card card-gold" onSubmit={handleSubmit}>
+      <form className="editorial-panel editorial-panel-gold" onSubmit={handleSubmit}>
         <div className="intake-grid">
           <div className="field span-2">
             <label htmlFor="eventName">Event Name</label>
@@ -129,8 +129,8 @@ export default function EventIntake({
 
           <div className="field">
             <label htmlFor="eventDate">
-              <Calendar size={12} style={{ verticalAlign: "middle", marginRight: 4 }} />
-              Event Date
+              <Calendar size={12} />
+              <span>Event Date</span>
             </label>
             <input
               id="eventDate"
@@ -143,8 +143,8 @@ export default function EventIntake({
 
           <div className="field">
             <label htmlFor="budget">
-              <Wallet size={12} style={{ verticalAlign: "middle", marginRight: 4 }} />
-              Available Budget (₹ INR)
+              <Wallet size={12} />
+              <span>Available Budget (₹ INR)</span>
             </label>
             <input
               id="budget"
@@ -159,8 +159,8 @@ export default function EventIntake({
 
           <div className="field">
             <label htmlFor="guestCount">
-              <Users size={12} style={{ verticalAlign: "middle", marginRight: 4 }} />
-              Expected Guests
+              <Users size={12} />
+              <span>Expected Guests</span>
             </label>
             <input
               id="guestCount"
@@ -203,36 +203,62 @@ export default function EventIntake({
         </div>
 
         {combinedError && (
-          <div className="banner error" style={{ marginTop: "1rem" }}>
-            <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
-            <span>{combinedError}</span>
+          <div className="banner error" style={{ marginTop: "1.15rem", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap" }} role="alert">
+            <div style={{ display: "flex", alignItems: "flex-start", gap: "0.65rem", flex: 1, minWidth: 240 }}>
+              <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>{combinedError}</span>
+            </div>
+            {executionMode === "live" && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  setLocalError("");
+                  onModeChange("demo");
+                }}
+              >
+                Switch to Demo Mode
+              </button>
+            )}
           </div>
         )}
 
         <div className="intake-actions no-print">
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
-            <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Execution Engine:</span>
-            <select
-              aria-label="Execution Engine Mode"
-              value={executionMode}
-              onChange={(e) => onModeChange(e.target.value)}
-              style={{
-                background: "#0a090e",
-                color: "var(--text-primary)",
-                border: "1px solid var(--border-silver)",
-                borderRadius: 7,
-                padding: "0.4rem 0.65rem",
-                fontSize: "0.82rem",
-              }}
-            >
-              <option value="live" disabled={!aiConfigured}>
-                {aiConfigured ? "Live Gemini Triad Orchestration" : "Live Gemini (API Key Not Detected)"}
-              </option>
-              <option value="demo">Demo Mode (Deterministic Sample Blueprint)</option>
-            </select>
-            {!aiConfigured && (
-              <span style={{ fontSize: "0.76rem", color: "#f6cb7d" }}>
-                Server GEMINI_API_KEY not set — Demo Mode active &amp; clearly labelled.
+          <div style={{ display: "flex", alignItems: "center", gap: "0.85rem", flexWrap: "wrap" }}>
+            <span style={{ fontSize: "0.8rem", color: "var(--stone)" }}>Execution Mode:</span>
+            <div className="segmented-bar" role="group" aria-label="Execution Engine Mode">
+              <button
+                type="button"
+                className={`segmented-btn ${executionMode === "live" ? "active" : ""}`}
+                disabled={loading}
+                onClick={() => {
+                  setLocalError("");
+                  onModeChange("live");
+                }}
+                title={aiConfigured ? "Run real sequential Gemini orchestration" : "Requires server-side GEMINI_API_KEY"}
+              >
+                Live Gemini Triad
+              </button>
+              <button
+                type="button"
+                className={`segmented-btn ${executionMode === "demo" ? "active" : ""}`}
+                disabled={loading}
+                onClick={() => {
+                  setLocalError("");
+                  onModeChange("demo");
+                }}
+              >
+                Demo Mode (Deterministic Sample)
+              </button>
+            </div>
+            {!aiConfigured && executionMode === "live" && (
+              <span className="status-text warning" style={{ fontSize: "0.75rem" }}>
+                Live Gemini is not configured yet. Please configure the secure server-side API key or switch to Demo Mode.
+              </span>
+            )}
+            {!aiConfigured && executionMode === "demo" && (
+              <span className="status-text gold" style={{ fontSize: "0.75rem" }}>
+                Server GEMINI_API_KEY not configured — Demo Mode ready.
               </span>
             )}
           </div>
@@ -241,12 +267,12 @@ export default function EventIntake({
             {loading ? (
               <>
                 <Loader2 size={16} className="spin" />
-                Orchestrating Triad &amp; Auditing...
+                <span>Orchestrating Triad &amp; Auditing...</span>
               </>
             ) : (
               <>
                 <Sparkles size={16} />
-                Generate Audited Production Blueprint
+                <span>Generate Production Blueprint</span>
               </>
             )}
           </button>

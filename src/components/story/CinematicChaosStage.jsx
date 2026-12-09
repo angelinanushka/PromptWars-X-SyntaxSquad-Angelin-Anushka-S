@@ -1,37 +1,39 @@
-import React from "react";
-import { Flame, Building2, TrendingDown, Users, CloudRain, Loader2, ShieldAlert, AlertOctagon } from "lucide-react";
+import React, { useState } from "react";
+import { Flame, Building2, TrendingDown, Users, CloudRain, Loader2, ShieldAlert } from "lucide-react";
+
+const CHAOS_IMAGE = "/src/assets/images/chaos_contingency_stage_1796801339393.jpg";
 
 const SCENARIO_CARDS = [
   {
     id: "VENUE_COLLAPSE",
-    code: "SCENARIO A",
+    code: "Scenario A",
     title: "Venue Cancellation",
-    detail: "Primary venue abruptly condemned; force emergency relocation, vendor rerouting & schedule adaptation.",
-    impactTag: "LOGISTICS + TIMELINE",
+    detail: "Primary venue abruptly condemned; force emergency relocation, vendor rerouting, and schedule adaptation.",
+    impactTag: "Relocate & Reroute",
     icon: Building2,
   },
   {
     id: "BUDGET_SHOCK",
-    code: "SCENARIO B",
+    code: "Scenario B",
     title: "Budget Reduction (-30%)",
-    detail: "Headline sponsor pulls funding; slash 30% of budget while protecting life-safety and core show.",
-    impactTag: "CAPITAL REALLOCATION",
+    detail: "Headline sponsor withdraws funding; slash 30% of available capital while safeguarding life-safety and core show.",
+    impactTag: "-30% Capital Cap",
     icon: TrendingDown,
   },
   {
     id: "GUEST_SURGE",
-    code: "SCENARIO C",
-    title: "Guest Increase (+50%)",
-    detail: "Viral RSVPs push attendance up 50%; expand check-in lanes, F&B units & steward coverage.",
-    impactTag: "CAPACITY + THROUGHPUT",
+    code: "Scenario C",
+    title: "Unexpected Guest Surge (+50%)",
+    detail: "Viral RSVPs push attendance up 50%; scale catering quantities, check-in throughput, and steward coverage.",
+    impactTag: "+50% Attendance",
     icon: Users,
   },
   {
     id: "WEATHER_CRISIS",
-    code: "SCENARIO D",
+    code: "Scenario D",
     title: "Unexpected Rain",
-    detail: "Heavy storm forecast across show window; relocate outdoor tasks indoors & waterproof power.",
-    impactTag: "WEATHER CONTINGENCY",
+    detail: "Heavy storm forecast across show window; relocate outdoor blocks indoors and add electrical waterproofing.",
+    impactTag: "Indoor Shift",
     icon: CloudRain,
   },
 ];
@@ -43,88 +45,112 @@ export default function CinematicChaosStage({
   activeScenario,
   chaosError,
 }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
   return (
-    <section id="story-chaos" className="story-chapter chaos-cinematic-wrap">
-      <div className="chaos-cinematic-stage" data-reveal="up">
-        <div className="chaos-scanlines" aria-hidden="true" />
-
-        <div className="chaos-top-bar">
-          <span className="badge burgundy chaos-pulse-badge">
-            <AlertOctagon size={12} />
-            SECTION 04 — CHAOS SIMULATION • DISRUPTION PROTOCOL
-          </span>
-          <span className="font-mono" style={{ fontSize: "0.74rem", color: "#fda4af" }}>
-            {hasBlueprint
-              ? "BASELINE BLUEPRINT ARMED — SELECT DISRUPTION VECTOR"
-              : "AUTO-ARMS BASELINE BRIEF BEFORE RUNNING DISRUPTION"}
-          </span>
-        </div>
-
-        <div className="chaos-headline-block">
-          <h2 className="chaos-cinematic-title">
-            <Flame size={28} color="#f43f5e" />
-            When Reality Strikes, Static Plans Shatter.
-          </h2>
-          <p className="story-lead" style={{ maxWidth: "68ch", marginTop: "0.55rem" }}>
-            Inject any unexpected crisis below. Your original plan is preserved untouched while Mastermind, Workhorse, and Devil&apos;s Advocate execute a full live recovery cycle.
+    <section id="story-chaos" className="act-section">
+      <div className="act-header" data-reveal="up">
+        <div>
+          <div className="act-kicker">Act IV · The Chaos</div>
+          <h2 className="act-title">When Reality Strikes, Static Plans Shatter.</h2>
+          <p className="act-lead">
+            Select a hypothetical disruption below. Your original baseline blueprint remains untouched while Mastermind, Workhorse, and Devil&apos;s Advocate execute a full live recovery cycle.
           </p>
         </div>
-
-        <div className="banner chaos-notice" style={{ marginTop: "1rem" }}>
-          <ShieldAlert size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+        <span className="status-text critical">
+          <Flame size={15} />
           <span>
-            <strong>Hypothetical Stress-Test:</strong> Selecting a scenario runs the real backend Chaos Simulation engine against your event brief (never representing a real-world emergency).
+            {hasBlueprint
+              ? "Baseline Blueprint Armed"
+              : "Auto-Arms Baseline Brief on Trigger"}
           </span>
+        </span>
+      </div>
+
+      <div className="chaos-stage-frame" data-reveal="up">
+        <div className="chaos-visual-header">
+          {!imgFailed && (
+            <img
+              src={CHAOS_IMAGE}
+              alt="Indoor stone and glass conservatory gala hall during an evening rainstorm"
+              className="chaos-visual-bg"
+              referrerPolicy="no-referrer"
+              onError={() => setImgFailed(true)}
+            />
+          )}
+          <div className="chaos-visual-scrim" aria-hidden="true" />
+          <div className="chaos-visual-content">
+            <div className="act-kicker" style={{ color: "var(--oxblood-bright)", marginBottom: 0 }}>
+              Disruption Stress-Test Engine
+            </div>
+            <h3 className="font-display" style={{ fontSize: "clamp(1.65rem, 2.8vw, 2.3rem)", fontWeight: 600, color: "var(--ivory)" }}>
+              Inject a Production Crisis to Test Resilience
+            </h3>
+            <p style={{ margin: 0, maxWidth: "62ch", fontSize: "0.9rem", color: "var(--ivory-soft)" }}>
+              Each simulation recalculates schedule dependencies, itemized budget limits, crew ratios, and risk mitigations in real time.
+            </p>
+          </div>
         </div>
 
-        {chaosError && (
-          <div className="banner error" style={{ marginTop: "0.85rem" }}>
-            <span>{chaosError}</span>
+        <div className="chaos-body">
+          <div className="banner chaos-notice">
+            <ShieldAlert size={18} style={{ flexShrink: 0, marginTop: 2, color: "var(--oxblood-bright)" }} />
+            <span>
+              <strong>Hypothetical Stress-Test Drill:</strong> Scenarios below execute controlled contingency simulations against your event brief and never represent real-world incidents.
+            </span>
           </div>
-        )}
 
-        <div className="chaos-grid">
-          {SCENARIO_CARDS.map((sc) => {
-            const Icon = sc.icon;
-            const isSelected = activeScenario === sc.id;
-            const isRunningThis = chaosLoading && isSelected;
+          {chaosError && (
+            <div className="banner error" role="alert">
+              <span>{chaosError}</span>
+            </div>
+          )}
 
-            return (
-              <button
-                key={sc.id}
-                type="button"
-                className={`chaos-card ${isSelected ? "active" : ""}`}
-                disabled={chaosLoading}
-                onClick={() => onTriggerChaos(sc.id)}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
-                  <span className="badge burgundy">{sc.code}</span>
-                  {isRunningThis ? (
-                    <Loader2 size={16} className="spin" color="#f0d79e" />
-                  ) : (
-                    <Icon size={17} color="#fda4af" />
-                  )}
-                </div>
+          <div className="chaos-grid">
+            {SCENARIO_CARDS.map((sc) => {
+              const Icon = sc.icon;
+              const isSelected = activeScenario === sc.id;
+              const isRunningThis = chaosLoading && isSelected;
 
-                <div style={{ fontFamily: "var(--font-display)", fontSize: "1.34rem", fontWeight: 700, color: "var(--text-primary)" }}>
-                  {sc.title}
-                </div>
+              return (
+                <button
+                  key={sc.id}
+                  type="button"
+                  className={`chaos-card ${isSelected ? "active" : ""}`}
+                  disabled={chaosLoading}
+                  onClick={() => onTriggerChaos(sc.id)}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
+                    <span className="font-mono" style={{ fontSize: "0.72rem", letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--oxblood-bright)" }}>
+                      {sc.code}
+                    </span>
+                    {isRunningThis ? (
+                      <Loader2 size={16} className="spin" color="#D8BE90" />
+                    ) : (
+                      <Icon size={17} color="#D8BE90" />
+                    )}
+                  </div>
 
-                <div style={{ fontSize: "0.79rem", color: "var(--text-silver)", lineHeight: 1.45 }}>
-                  {sc.detail}
-                </div>
+                  <div className="font-display" style={{ fontSize: "1.42rem", fontWeight: 600, color: "var(--ivory)", lineHeight: 1.15 }}>
+                    {sc.title}
+                  </div>
 
-                <div style={{ marginTop: "auto", paddingTop: "0.45rem", display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
-                  <span className="font-mono" style={{ fontSize: "0.68rem", color: "var(--text-muted)" }}>
-                    {sc.impactTag}
-                  </span>
-                  <span className="font-mono" style={{ fontSize: "0.74rem", color: "#fda4af" }}>
-                    {isRunningThis ? "Adapting..." : "Trigger →"}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
+                  <div style={{ fontSize: "0.81rem", color: "var(--ivory-soft)", lineHeight: 1.5 }}>
+                    {sc.detail}
+                  </div>
+
+                  <div style={{ marginTop: "auto", paddingTop: "0.65rem", borderTop: "1px solid var(--border-hairline)", display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
+                    <span className="font-mono" style={{ fontSize: "0.7rem", color: "var(--stone)" }}>
+                      {sc.impactTag}
+                    </span>
+                    <span className="font-mono" style={{ fontSize: "0.74rem", color: "var(--champagne-bright)" }}>
+                      {isRunningThis ? "Adapting..." : "Simulate →"}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

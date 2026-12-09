@@ -1,12 +1,12 @@
 import React from "react";
 import { ShieldAlert, AlertTriangle, CheckCircle2 } from "lucide-react";
 
-function severityBadgeClass(sev) {
+function severityClass(sev) {
   const s = (sev || "").toLowerCase();
-  if (s === "critical") return "burgundy";
-  if (s === "high") return "amber";
-  if (s === "medium") return "violet";
-  return "emerald";
+  if (s === "critical") return "critical";
+  if (s === "high") return "warning";
+  if (s === "medium") return "gold";
+  return "verified";
 }
 
 export default function RiskIntelligence({ blueprint }) {
@@ -16,16 +16,16 @@ export default function RiskIntelligence({ blueprint }) {
   const detWarnings = deterministic.warnings || [];
 
   return (
-    <section id="section-risks" className="studio-section">
-      <div className="section-header">
+    <section id="section-risks" className="studio-subsection">
+      <div className="subsection-header">
         <div>
-          <div className="section-kicker">Section G • Devil&apos;s Advocate Register</div>
-          <h2 className="section-title">Risk Intelligence &amp; Mitigations</h2>
-          <p className="section-subtitle">{audit.verdictSummary}</p>
+          <div className="act-kicker">Prepared by Devil&apos;s Advocate · Risk Register</div>
+          <h3 className="subsection-title">Risk Intelligence &amp; Mitigations</h3>
+          <p className="subsection-subtitle">{audit.verdictSummary}</p>
         </div>
-        <span className="badge burgundy">
-          <ShieldAlert size={13} />
-          {risks.length} Operational Risk{risks.length === 1 ? "" : "s"} Identified
+        <span className="status-text critical">
+          <ShieldAlert size={15} />
+          <span>{risks.length} Operational Risk{risks.length === 1 ? "" : "s"} Catalogued</span>
         </span>
       </div>
 
@@ -59,35 +59,39 @@ export default function RiskIntelligence({ blueprint }) {
 
       {detErrors.length === 0 && detWarnings.length === 0 && (
         <div className="banner verified">
-          <CheckCircle2 size={18} />
+          <CheckCircle2 size={18} style={{ flexShrink: 0 }} />
           <span>All deterministic math, schedule dependency, and structural integrity checks passed cleanly.</span>
         </div>
       )}
 
       <div className="risks-grid">
         {risks.map((risk) => (
-          <article key={risk.id || risk.title} className="card" style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
-              <span className={`badge ${severityBadgeClass(risk.severity)}`}>
-                {(risk.severity || "medium").toUpperCase()}
+          <article key={risk.id || risk.title} className="editorial-panel" style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+            <div className="meta-line" style={{ justifyContent: "space-between", width: "100%" }}>
+              <span className={`status-text ${severityClass(risk.severity)}`}>
+                {(risk.severity || "medium").toUpperCase()} SEVERITY
               </span>
-              <span className="badge">{risk.category} • {risk.probability} Prob.</span>
+              <span style={{ fontSize: "0.76rem", color: "var(--stone)" }}>
+                {risk.category} · {risk.probability} Prob.
+              </span>
             </div>
-            <h3 style={{ fontSize: "1.18rem", fontWeight: 700, color: "var(--text-primary)" }}>
+
+            <h4 className="font-display" style={{ fontSize: "1.35rem", fontWeight: 600, color: "var(--ivory)" }}>
               {risk.title}
-            </h3>
-            <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-silver)" }}>
-              <strong style={{ color: "var(--text-primary)" }}>Impact:</strong> {risk.impact}
+            </h4>
+
+            <p style={{ margin: 0, fontSize: "0.84rem", color: "var(--ivory-soft)", lineHeight: 1.55 }}>
+              <strong style={{ color: "var(--ivory)" }}>Impact:</strong> {risk.impact}
             </p>
+
             <div
               style={{
                 marginTop: "auto",
-                padding: "0.65rem 0.75rem",
-                borderRadius: 8,
-                background: "#0b090f",
-                border: "1px solid rgba(214, 179, 106, 0.16)",
-                fontSize: "0.81rem",
-                color: "var(--gold-bright)",
+                paddingTop: "0.75rem",
+                borderTop: "1px solid var(--border-hairline)",
+                fontSize: "0.83rem",
+                color: "var(--champagne-bright)",
+                lineHeight: 1.55,
               }}
             >
               <strong>Mitigation:</strong> {risk.mitigation}

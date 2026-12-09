@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Layers, AlertTriangle, SlidersHorizontal } from "lucide-react";
+import { AlertTriangle, ArrowRight } from "lucide-react";
 import { useScrollProgress } from "./hooks/useScrollStory.js";
 import CinematicHUD, { STORY_CHAPTERS } from "./components/CinematicHUD.jsx";
 import EntranceHero from "./components/story/EntranceHero.jsx";
@@ -70,7 +70,13 @@ export default function App() {
         mode: executionMode,
       }),
     });
-    const data = await response.json();
+    const text = await response.text();
+    let data = {};
+    try {
+      data = text ? JSON.parse(text) : {};
+    } catch {
+      data = {};
+    }
     if (!response.ok) {
       throw new Error(data?.error || "Failed to generate production blueprint.");
     }
@@ -90,7 +96,7 @@ export default function App() {
       setCompletedTaskIds([]);
       setActiveView("original");
       setTimeout(() => {
-        document.getElementById("section-triad")?.scrollIntoView({ behavior: "smooth" });
+        document.getElementById("section-dashboard")?.scrollIntoView({ behavior: "smooth" });
       }, 120);
     } catch (err) {
       setErrorMsg(err.message || "Orchestration request failed.");
@@ -122,7 +128,13 @@ export default function App() {
           mode: baseBlueprint.isDemo ? "demo" : executionMode,
         }),
       });
-      const data = await response.json();
+      const text = await response.text();
+      let data = {};
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        data = {};
+      }
       if (!response.ok) {
         throw new Error(data?.error || "Chaos simulation failed.");
       }
@@ -153,96 +165,44 @@ export default function App() {
 
   return (
     <div className="studio-shell">
-      <header className="topbar">
+      {/* 3-Zone Editorial Top Bar Contract */}
+      <header className="topbar no-print">
         <div className="topbar-inner">
-          <div className="brand">
-            <div className="brand-crest">
-              <Layers size={20} />
-            </div>
-            <div>
-              <div className="brand-title">BACKSTAGE: TRIAD</div>
-              <div className="brand-sub">AI Event Production &amp; Intelligence Studio</div>
-            </div>
-          </div>
+          <a href="#story-entrance" className="brand-wordmark">
+            BACKSTAGE<span>: TRIAD</span>
+          </a>
 
-          <div className="topbar-controls">
-            {displayedBlueprint ? (
-              <span className={`status-pill ${displayedBlueprint.isDemo ? "demo" : "live"}`}>
-                <span className="status-dot" />
-                {displayedBlueprint.isDemo
-                  ? "DEMO MODE — DETERMINISTIC SAMPLE"
-                  : `LIVE GEMINI • ${displayedBlueprint.model}`}
-              </span>
-            ) : (
-              <span className={`status-pill ${health.aiConfigured ? "live" : "demo"}`}>
-                <span className="status-dot" />
-                {!health.checked
-                  ? "CHECKING ENGINE..."
-                  : health.aiConfigured
-                  ? `READY • ${health.model}`
-                  : "DEMO MODE READY (NO API KEY)"}
-              </span>
-            )}
+          <nav className="topbar-nav" aria-label="Production Acts">
+            {STORY_CHAPTERS.map((ch) => (
+              <a
+                key={ch.id}
+                href={`#${ch.id}`}
+                className={`topbar-link ${activeChapter === ch.id ? "active" : ""}`}
+              >
+                {ch.code}. {ch.label}
+              </a>
+            ))}
+          </nav>
 
-            {chaosResult && (
-              <div style={{ display: "flex", gap: "0.35rem" }}>
-                <button
-                  type="button"
-                  className={`btn btn-sm ${activeView === "original" ? "btn-primary" : "btn-secondary"}`}
-                  onClick={() => setActiveView("original")}
-                >
-                  Original
-                </button>
-                <button
-                  type="button"
-                  className={`btn btn-sm ${activeView === "revised" ? "btn-chaos" : "btn-secondary"}`}
-                  onClick={() => setActiveView("revised")}
-                >
-                  Revised ({chaosResult.scenarioMeta.code})
-                </button>
-              </div>
-            )}
-
-            <a href="#section-studio" className="btn btn-secondary btn-sm no-print">
-              <SlidersHorizontal size={13} />
-              Studio
+          <div className="topbar-action">
+            <a href="#section-create" className="btn btn-primary btn-sm">
+              <span>{blueprint ? "Edit Brief" : "Open Studio"}</span>
+              <ArrowRight size={14} />
             </a>
           </div>
         </div>
 
-        <nav className="section-rail no-print" aria-label="Story & Studio Navigation">
-          <div className="section-rail-inner">
-            <a className="rail-link" href="#story-entrance">01 Entrance</a>
-            <a className="rail-link" href="#story-triad">02 Triad</a>
-            <a className="rail-link" href="#story-motion">03 Motion</a>
-            <a className="rail-link" href="#story-chaos">04 Chaos</a>
-            <a className="rail-link" href="#story-recovery">05 Recovery</a>
-            <a className="rail-link" href="#section-studio">06 Studio</a>
-            {displayedBlueprint && (
-              <>
-                <span style={{ color: "var(--text-muted)", fontSize: "0.75rem", padding: "0 0.25rem" }}>|</span>
-                <a className="rail-link" href="#section-dashboard">Dashboard</a>
-                <a className="rail-link" href="#section-triad">Agents</a>
-                <a className="rail-link" href="#section-timeline">Timeline</a>
-                <a className="rail-link" href="#section-budget">Budget</a>
-                <a className="rail-link" href="#section-checklist">Checklist</a>
-                <a className="rail-link" href="#section-risks">Risks</a>
-                <a className="rail-link" href="#section-export">Export</a>
-              </>
-            )}
-          </div>
-        </nav>
+        <div className="reading-progress-track" aria-hidden="true">
+          <div
+            className="reading-progress-fill"
+            style={{ width: `${Math.round(pageProgress * 100)}%` }}
+          />
+        </div>
       </header>
 
-      <CinematicHUD
-        pageProgress={pageProgress}
-        activeChapter={activeChapter}
-        hasBlueprint={Boolean(displayedBlueprint)}
-        hasChaos={Boolean(chaosResult)}
-        isDemo={Boolean(displayedBlueprint?.isDemo ?? !health.aiConfigured)}
-      />
+      <CinematicHUD activeChapter={activeChapter} />
 
-      {/* CINEMATIC SCROLLYTELLING CHAPTERS 01–05 */}
+      {/* ACT I — THE BRIEF */}
       <EntranceHero
         scrollY={scrollY}
         reducedMotion={reducedMotion}
@@ -250,9 +210,112 @@ export default function App() {
         model={health.model}
       />
 
-      <div className="story-container">
+      <main className="editorial-flow">
+        {/* ACT II — THE THREE MINDS */}
         <EnterTriadStory blueprint={displayedBlueprint} />
-        <ProductionInMotion blueprint={displayedBlueprint} />
+
+        {/* ACT III — THE PRODUCTION */}
+        <section id="section-studio" className="act-section">
+          <div className="act-header" data-reveal="up">
+            <div>
+              <div className="act-kicker">Act III · The Production</div>
+              <h2 className="act-title">Command Studio &amp; Audited Blueprint</h2>
+              <p className="act-lead">
+                Configure your production constraints below, dispatch the three-agent orchestration loop, and inspect every verified schedule block, itemized expense, checklist task, and risk mitigation.
+              </p>
+            </div>
+            <div className="meta-line" aria-live="polite">
+              {displayedBlueprint ? (
+                <span className={displayedBlueprint.isDemo ? "status-text warning" : "status-text verified"}>
+                  {displayedBlueprint.isDemo
+                    ? "Demo Mode · Deterministic Sample"
+                    : `Live Gemini · ${displayedBlueprint.model}`}
+                </span>
+              ) : (
+                <span className={health.aiConfigured ? "status-text verified" : "status-text gold"}>
+                  {!health.checked
+                    ? "Checking engine..."
+                    : health.aiConfigured
+                    ? `Engine Ready · ${health.model}`
+                    : "Demo Mode Ready"}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <EventIntake
+            eventInput={eventInput}
+            onChange={setEventInput}
+            onGenerate={handleGenerate}
+            loading={loading}
+            aiConfigured={health.aiConfigured}
+            executionMode={executionMode}
+            onModeChange={setExecutionMode}
+            validationError={errorMsg}
+          />
+
+          {!displayedBlueprint && <ProductionInMotion blueprint={null} />}
+
+          {displayedBlueprint && (
+            <>
+              <div className="workspace-jump-strip no-print">
+                <nav className="workspace-jump-links" aria-label="Production blueprint sections">
+                  <a className="workspace-jump-link" href="#section-dashboard">Dashboard</a>
+                  <a className="workspace-jump-link" href="#section-triad">Three Agents</a>
+                  <a className="workspace-jump-link" href="#section-timeline">Timeline</a>
+                  <a className="workspace-jump-link" href="#section-budget">Budget</a>
+                  <a className="workspace-jump-link" href="#section-checklist">Checklist</a>
+                  <a className="workspace-jump-link" href="#section-risks">Risks</a>
+                  <a className="workspace-jump-link" href="#section-export">Export</a>
+                </nav>
+
+                {chaosResult && (
+                  <div className="segmented-bar" role="group" aria-label="Switch between Original and Revised blueprint">
+                    <button
+                      type="button"
+                      className={`segmented-btn ${activeView === "original" ? "active" : ""}`}
+                      onClick={() => setActiveView("original")}
+                    >
+                      Original Plan
+                    </button>
+                    <button
+                      type="button"
+                      className={`segmented-btn ${activeView === "revised" ? "active-chaos" : ""}`}
+                      onClick={() => setActiveView("revised")}
+                    >
+                      Revised ({chaosResult.scenarioMeta.code})
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {displayedBlueprint.isDemo && (
+                <div className="banner warning">
+                  <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+                  <span>
+                    <strong>Demo Mode Active:</strong> Displaying deterministic sample data because Demo Mode was selected or <code>GEMINI_API_KEY</code> is unavailable on the server. All budget arithmetic and schedule conflict checks still execute deterministically in JavaScript.
+                  </span>
+                </div>
+              )}
+
+              <ProductionDashboard
+                blueprint={displayedBlueprint}
+                completedTaskIds={completedTaskIds}
+              />
+              <AgentTriadPanel blueprint={displayedBlueprint} />
+              <ProductionTimeline blueprint={displayedBlueprint} />
+              <BudgetIntelligence blueprint={displayedBlueprint} />
+              <ExecutionChecklist
+                blueprint={displayedBlueprint}
+                completedTaskIds={completedTaskIds}
+                onToggleTask={handleToggleTask}
+              />
+              <RiskIntelligence blueprint={displayedBlueprint} />
+            </>
+          )}
+        </section>
+
+        {/* ACT IV — THE CHAOS */}
         <CinematicChaosStage
           hasBlueprint={Boolean(blueprint)}
           onTriggerChaos={handleTriggerChaos}
@@ -260,62 +323,39 @@ export default function App() {
           activeScenario={activeScenario}
           chaosError={chaosError}
         />
+
+        {/* ACT V — THE RECONSTRUCTION */}
         <TheRecoveryStory
           chaosResult={chaosResult}
           activeView={activeView}
           onSelectView={setActiveView}
         />
-      </div>
 
-      {/* SECTION 06 — ENTER THE PRODUCTION STUDIO */}
-      <main id="section-studio" className="studio-main">
-        <div className="studio-portal-header" data-reveal="up">
-          <div className="section-kicker">SECTION 06 — ENTER THE PRODUCTION STUDIO</div>
-          <h2 className="studio-portal-title">Live Command Centre &amp; Blueprint Workspace</h2>
-          <p className="section-subtitle">
-            Configure your event parameters, run Gemini Triad orchestration, inspect deterministic checks, and export your production call sheet.
-          </p>
-        </div>
-
-        <EventIntake
-          eventInput={eventInput}
-          onChange={setEventInput}
-          onGenerate={handleGenerate}
-          loading={loading}
-          aiConfigured={health.aiConfigured}
-          executionMode={executionMode}
-          onModeChange={setExecutionMode}
-          validationError={errorMsg}
-        />
-
+        {/* DELIVERABLES EXPORT */}
         {displayedBlueprint && (
-          <>
-            {displayedBlueprint.isDemo && (
-              <div className="banner warning">
-                <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
-                <span>
-                  <strong>DEMO MODE ACTIVE:</strong> Displaying deterministic sample data because live Gemini execution was not selected or <code>GEMINI_API_KEY</code> is not configured on the server. All budget arithmetic and schedule conflict checks are still executed deterministically in JavaScript.
-                </span>
-              </div>
-            )}
-
-            <ProductionDashboard
-              blueprint={displayedBlueprint}
-              completedTaskIds={completedTaskIds}
-            />
-            <AgentTriadPanel blueprint={displayedBlueprint} />
-            <ProductionTimeline blueprint={displayedBlueprint} />
-            <BudgetIntelligence blueprint={displayedBlueprint} />
-            <ExecutionChecklist
-              blueprint={displayedBlueprint}
-              completedTaskIds={completedTaskIds}
-              onToggleTask={handleToggleTask}
-            />
-            <RiskIntelligence blueprint={displayedBlueprint} />
-            <ExportPanel blueprint={displayedBlueprint} chaosResult={chaosResult} />
-          </>
+          <ExportPanel blueprint={displayedBlueprint} chaosResult={chaosResult} />
         )}
       </main>
+
+      <footer className="studio-footer no-print">
+        <div className="studio-footer-inner">
+          <span className="font-display" style={{ fontSize: "1.05rem", color: "var(--ivory)" }}>
+            BACKSTAGE: TRIAD — The Art of Production
+          </span>
+          <div className="meta-line">
+            <span>Mastermind · Workhorse · Devil&apos;s Advocate</span>
+            <span className="meta-sep" aria-hidden="true">·</span>
+            <span>Deterministic Verification Engine</span>
+            <span className="meta-sep" aria-hidden="true">·</span>
+            <span>
+              Created by{" "}
+              <span className="meta-highlight" style={{ letterSpacing: "0.06em" }}>
+                ANGELIN ANUSHKA
+              </span>
+            </span>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

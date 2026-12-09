@@ -5,7 +5,7 @@
   "type": "module",
   "description": "BACKSTAGE: TRIAD — AI Event Production & Intelligence Studio powered by three collaborative Gemini agents.",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "vite build",
     "preview": "vite preview",
     "check": "node scripts/verify-deterministic.mjs"
