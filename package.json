@@ -1,0 +1,23 @@
+{
+  "name": "backstage-triad",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BACKSTAGE: TRIAD — AI Event Production & Intelligence Studio powered by three collaborative Gemini agents.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "node scripts/verify-deterministic.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^1.30.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.5.2",
+    "vite": "^6.3.5"
+  }
+}
